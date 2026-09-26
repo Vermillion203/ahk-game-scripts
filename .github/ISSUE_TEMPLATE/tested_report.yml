@@ -1,0 +1,53 @@
+name: Compatibility report
+description: Report that a script works (or does not) on a game not listed yet
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Thanks - this is the most useful kind of report. Results go into the
+        *Tested with* table in the script's README so the next person knows.
+
+  - type: dropdown
+    id: script
+    attributes:
+      label: Which script?
+      options:
+        - game-focus-keeper
+        - center-window
+        - search-macro
+    validations:
+      required: true
+
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: "Elden Ring"
+    validations:
+      required: true
+
+  - type: input
+    id: process
+    attributes:
+      label: Process name
+      description: From Task Manager, Details tab.
+      placeholder: "eldenring.exe"
+
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works
+        - Works, with changes to the configuration
+        - No effect
+        - Breaks something
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Settings you had to change, caveats, whether admin rights were needed.

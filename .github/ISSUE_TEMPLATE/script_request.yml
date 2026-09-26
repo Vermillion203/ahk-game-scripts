@@ -1,0 +1,47 @@
+name: Script request
+description: Suggest a new script, or offer one you have written
+labels: ["new script"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is annoying?
+      description: Describe the problem, not the solution. What do you have to do by hand today?
+    validations:
+      required: true
+
+  - type: input
+    id: game
+    attributes:
+      label: Game(s)
+      description: Which games does this affect? "Any game" is a valid answer.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - focus (input / window focus problems)
+        - window (window placement and sizing)
+        - macros (canned text, rebinds, key combinations)
+        - something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: existing
+    attributes:
+      label: Do you already have a script for it?
+      description: >
+        Paste it here if so. Rough and undocumented is fine, it can be cleaned up.
+      render: autohotkey
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      description: >
+        See docs/safety.md. Scripts that read the game or play it for you are out of scope here.
+      options:
+        - label: This does not read the game (no pixel search, memory reading, or OCR)
+        - label: This does not play the game unattended

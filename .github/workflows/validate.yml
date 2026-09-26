@@ -1,0 +1,91 @@
+name: Validate scripts
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# No path filter here on purpose. Filtering to **/*.ahk saves a minute of CI on
+# docs-only commits, but it also silently skips the run when a branch is first
+# created, because there is no parent commit to diff against. A check that
+# sometimes does not run is worse than a cheap one that always does.
+
+jobs:
+  validate:
+    name: AutoHotkey v2 syntax check
+    runs-on: windows-latest
+
+    env:
+      # Bump this when a new AutoHotkey v2 release comes out.
+      AHK_VERSION: 2.0.26
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download AutoHotkey v2
+        shell: pwsh
+        run: |
+          # Unpack outside the workspace. AutoHotkey ships its own .ahk files,
+          # including v1 ones, and extracting into the checkout would put them
+          # in the path of the recursive search below.
+          $zip = Join-Path $env:RUNNER_TEMP "ahk.zip"
+          $dir = Join-Path $env:RUNNER_TEMP "ahk"
+          $url = "https://github.com/AutoHotkey/AutoHotkey/releases/download/v$env:AHK_VERSION/AutoHotkey_$env:AHK_VERSION.zip"
+
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dir
+
+          $exe = Join-Path $dir "AutoHotkey64.exe"
+
+          if (-not (Test-Path $exe)) {
+            Write-Host "AutoHotkey64.exe not found in the release archive."
+            exit 1
+          }
+
+          "AHK_EXE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Validate every .ahk file
+        shell: pwsh
+        run: |
+          $failed = @()
+
+          Get-ChildItem -Recurse -Filter *.ahk | ForEach-Object {
+            $relative = Resolve-Path $_.FullName -Relative
+
+            # /validate parses the script and exits without running it.
+            $p = Start-Process -FilePath $env:AHK_EXE `
+                               -ArgumentList "/validate", "/ErrorStdOut", "`"$($_.FullName)`"" `
+                               -Wait -PassThru -NoNewWindow
+
+            if ($p.ExitCode -eq 0) {
+              Write-Host "ok    $relative"
+            } else {
+              Write-Host "FAIL  $relative (exit $($p.ExitCode))"
+              $failed += $relative
+            }
+          }
+
+          if ($failed.Count -gt 0) {
+            Write-Host ""
+            Write-Host "$($failed.Count) script(s) failed validation."
+            exit 1
+          }
+
+      - name: Check every script declares AutoHotkey v2
+        shell: pwsh
+        run: |
+          $failed = @()
+
+          # lib/ modules are includes rather than standalone scripts, but they
+          # still need the version guard.
+          Get-ChildItem -Recurse -Filter *.ahk | ForEach-Object {
+            $relative = Resolve-Path $_.FullName -Relative
+            $firstLine = (Get-Content $_.FullName -TotalCount 1).TrimStart([char]0xFEFF)
+
+            if ($firstLine -notmatch '^#Requires AutoHotkey v2') {
+              Write-Host "FAIL  ${relative}: line 1 must be '#Requires AutoHotkey v2.0'"
+              $failed += $relative
+            }
+          }
+
+          if ($failed.Count -gt 0) { exit 1 }

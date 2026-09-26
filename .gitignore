@@ -1,0 +1,20 @@
+# Compiled scripts
+*.exe
+
+# Local, machine-specific overrides. See docs/conventions.md
+*.local.ahk
+config.local.ahk
+
+# Agent instructions, local only, never published
+CLAUDE.md
+
+# Shelved scripts kept for reference, outside the published collection
+Archive/
+
+# Editor / OS noise
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*~
+*.bak

@@ -1,0 +1,14 @@
+# AutoHotkey scripts must keep CRLF line endings. Some editors and the AHK
+# interpreter's error line reporting behave badly with bare LF on Windows.
+*.ahk text eol=crlf
+
+LICENSE text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.json text eol=lf
+
+# Never let Git touch these
+*.exe binary
+*.ico binary
+*.png binary
+*.jpg binary

@@ -1,0 +1,62 @@
+name: Bug report
+description: A script does not work, or works incorrectly
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: script
+    attributes:
+      label: Which script?
+      options:
+        - game-focus-keeper
+        - center-window
+        - search-macro
+        - other / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: Name and, if you know it, the process name from Task Manager.
+      placeholder: "No Man's Sky (NMS.exe)"
+
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what actually happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Your CONFIGURATION block
+      description: Paste the configuration block from the top of the script.
+      render: autohotkey
+
+  - type: input
+    id: ahk-version
+    attributes:
+      label: AutoHotkey version
+      description: Right-click the tray icon and pick About, or check Add/Remove Programs.
+      placeholder: "2.0.26"
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you file
+      options:
+        - label: I am running AutoHotkey v2, not v1
+          required: true
+        - label: I checked the game's process name in Task Manager, Details tab
+        - label: I tried running the script as administrator
